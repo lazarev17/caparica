@@ -1,0 +1,4 @@
+Character meshes and motions: Microsoft Rocketbox, Copyright (c) Microsoft Corporation, MIT License.
+https://github.com/microsoft/Microsoft-Rocketbox
+Map data: (c) OpenStreetMap contributors, ODbL.
+three.js: (c) three.js authors, MIT License.

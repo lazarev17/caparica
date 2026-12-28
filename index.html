@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Caparica Run</title>
+<meta name="description" content="Learn to surf at Costa da Caparica in your browser.">
+<meta property="og:title" content="Caparica Run"><meta property="og:description" content="Learn to surf at Costa da Caparica. Fifteen lessons, one 7'4&quot; board."><meta property="og:type" content="website"><meta property="og:image" content="https://caparica-run.vercel.app/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b56b8'/%3E%3Ccircle cx='16' cy='14' r='7' fill='%23ffc21a'/%3E%3Cpath d='M0 21q8-6 16 0t16 0v11H0z' fill='%23fdfcf6'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--az:#1b56b8;--ink:#12305f;--sun:#ffc21a;--tile:#fdfcf6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfe0ea;color:var(--ink);font:16px/1.45 "Golos Text",system-ui,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:700 16px/1.1 "Golos Text",system-ui,sans-serif;color:var(--ink);background:var(--tile);border:0;border-radius:14px;min-height:48px;padding:12px 18px;cursor:pointer;touch-action:none}
+button:focus-visible,label:focus-within i{outline:3px solid var(--sun);outline-offset:3px}button:disabled{opacity:.55}
+.tile{background:var(--tile);border-radius:8px;box-shadow:inset 0 0 0 3px var(--tile),inset 0 0 0 5px var(--az),0 3px 14px rgba(10,30,60,.25)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="gl" aria-label="Game scene"></canvas>
+<style>
+.panel{position:fixed;z-index:5;left:0;right:0;bottom:0;padding:26px 20px max(20px,env(safe-area-inset-bottom));background:rgba(27,86,184,.97);color:#fff;touch-action:auto}
+.panel h1,.panel h2{font:800 clamp(34px,10vw,52px)/1.02 Unbounded,"Golos Text",sans-serif;margin:0 0 10px;letter-spacing:-.02em}
+.panel p{margin:0 0 16px;max-width:46ch}.row{display:flex;gap:10px;flex-wrap:wrap}.row button{flex:1 1 150px}.pri{background:var(--sun)}
+.bar{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:14px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+.sw{margin-top:10px}.sw button{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);font-weight:600;font-size:14px}.sw button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#school{max-height:100%;overflow:auto}#lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}#lessons button{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:11px 13px;touch-action:auto}#lessons span{font-weight:400;font-size:13px}#lessons .ok{background:#cfe3ff}#lessons .nx{background:var(--sun)}#lessons h3{grid-column:1/-1;margin:8px 0 0;font-size:15px}#quiz h3{font:700 19px/1.3 "Golos Text",sans-serif;margin:0 0 12px}#qo{display:grid;gap:8px}#qo button{text-align:left;font-weight:600;line-height:1.3}#qo .ok{background:#bfe8c8}#qo .no{background:#ffc9bd}#qo .pri{text-align:center;background:var(--sun)}#qw{margin:12px 0 0!important}#quiz{max-height:70%;overflow:auto}
+.small{font-size:13px;opacity:.88;margin:14px 0 0!important}.small a{color:#fff}
+@media(min-width:760px){.panel{right:auto;top:0;width:min(440px,42vw);display:flex;flex-direction:column;justify-content:center;padding:32px}.row{flex:none}}
+</style>
+<section class="panel" id="menu"><h1>Caparica Run</h1>
+<p>Costa da Caparica. Your board is in the car, the ocean is over the dune. Go learn to surf.</p>
+<div class="row"><button class="pri" id="go" disabled>Start game</button></div>
+<div class="bar"><i id="bar"></i></div><p class="small" id="load" role="status">Loading</p><p class="small">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Characters: Microsoft Rocketbox.</p></section>
+<section class="panel" id="school" hidden><h2 id="sh">At the water</h2><p id="sp"></p><div id="lessons"></div><div class="row"><button class="pri" id="sfree">Just surf</button><button id="sback">Menu</button></div><div class="row sw"><button id="fh" aria-pressed="true">Wave reading help</button><button id="fs" aria-pressed="false">Slow motion</button></div></section>
+<section class="panel" id="quiz" hidden><p class="small" id="qn" style="margin:0 0 4px!important"></p><h3 id="qt"></h3><div id="qo"></div><p id="qw" role="status"></p></section>
+<style>
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}#hud button,#joy{pointer-events:auto}
+#top{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;gap:10px;align-items:flex-start}
+#info{flex:1;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#plaque{padding:11px 16px;font:700 14px/1.15 Unbounded,sans-serif;color:var(--az)}
+#task{background:var(--ink);color:#fff;padding:9px 13px;border-radius:10px;font-weight:600;font-size:15px;line-height:1.3;max-width:34ch}#task.hot{background:var(--sun);color:var(--ink)}
+#side{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#map{padding:0;width:112px;height:112px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 4px var(--tile),0 3px 14px rgba(10,30,60,.35)}#map canvas{width:100%;height:100%;display:block}
+#snd{width:48px;padding:0;display:grid;place-items:center}#snd svg{width:24px}#snd.off .w{display:none}#snd:not(.off) .x{display:none}
+#gauge,#score{padding:10px 14px;text-align:center;font-weight:600;font-size:13px;line-height:1.25}#gauge b,#score b{display:block;font:800 26px/1 Unbounded,sans-serif;color:var(--az);font-variant-numeric:tabular-nums}
+.pad{position:absolute;bottom:max(26px,env(safe-area-inset-bottom));display:flex;gap:8px}#steer{left:14px}#steer button{width:68px;height:86px;padding:0;display:grid;place-items:center}#steer svg{width:34px}
+#right{right:14px;flex-direction:column;align-items:flex-end}#pedals{display:flex;gap:8px;align-items:flex-end}#gas{background:var(--sun);width:98px;height:98px;border-radius:50%;padding:4px}#brk{width:70px;height:70px;border-radius:50%;padding:4px;font-size:14px}
+#hud .pad button,#act{box-shadow:0 4px 0 rgba(18,48,95,.45),0 8px 20px rgba(10,30,60,.25)}#hud .pad button.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(18,48,95,.45)}
+#gas.pop{background:conic-gradient(#fff calc(var(--k,0)*360deg),#8fb0dc 0);box-shadow:0 0 0 5px #fff,0 8px 20px rgba(10,30,60,.3)}#gas.good{background:conic-gradient(var(--sun) calc(var(--k,0)*360deg),#fff2c2 0);transform:scale(1.12)}
+#wg{width:132px;height:74px;padding:0;display:block}#wg[hidden]{display:none}.mini{display:flex;gap:8px}.mini button{min-height:44px;padding:10px 14px;font-size:14px}
+#card{position:fixed;z-index:4;left:14px;right:14px;top:calc(max(12px,env(safe-area-inset-top)) + 178px);max-width:400px;display:flex;flex-direction:column;gap:5px;text-align:left;font-weight:400;font-size:15px;line-height:1.35;padding:13px 15px;box-shadow:0 4px 16px rgba(10,30,60,.3)}#card b{font:700 15px/1.2 Unbounded,sans-serif;color:var(--az)}
+#wet{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:linear-gradient(#5fc4c4,#0e5b70);transition:opacity .25s}
+#act{position:absolute;left:50%;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 146px);transform:translateX(-50%);background:var(--sun);font-size:18px;padding:16px 26px;white-space:nowrap}
+#joy{position:absolute;left:22px;bottom:max(30px,env(safe-area-inset-bottom));width:128px;height:128px;border-radius:50%;background:rgba(253,252,246,.45);box-shadow:inset 0 0 0 3px var(--tile);touch-action:none;display:grid;place-items:center}#nub{width:54px;height:54px;border-radius:50%;background:var(--tile);box-shadow:0 0 0 3px var(--az)}
+#toast{position:absolute;left:16px;right:16px;top:43%;text-align:center;opacity:0;font:700 17px/1.2 "Golos Text",sans-serif;color:#fff;text-shadow:0 2px 10px rgba(5,25,55,.75),0 0 3px rgba(5,25,55,.8);transition:opacity .2s}#toast.show{opacity:1}#toast.big{font:800 clamp(24px,7.4vw,46px)/1.05 Unbounded,sans-serif}
+#fade{position:fixed;inset:0;z-index:9;background:var(--az);opacity:0;pointer-events:none;transition:opacity .38s}#fade.in{opacity:1}
+#big{position:fixed;inset:0;z-index:7;background:#eef0e2;padding:0}#bigc{width:100%;height:100%;display:block}#bigx{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top));background:var(--sun)}
+#fin dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin:0 0 16px}#fin dt{font-size:14px;opacity:.9}#fin dd{margin:0;font:800 28px/1.1 Unbounded,sans-serif;color:var(--sun)}
+@media(max-height:480px){#act{bottom:26px}#map{width:92px;height:92px}#steer button{height:70px}#gas{width:86px;height:86px}#brk{width:68px;height:68px}.panel h1,.panel h2{font-size:30px}.panel{padding-top:16px}}
+</style>
+<div id="hud" hidden>
+<div id="top"><div id="info"><div id="plaque" class="tile"><span id="street">Costa da Caparica</span></div><div id="task" role="status"></div><div class="mini"><button id="end" hidden>Finish</button><button id="demo" hidden>Demo</button></div></div>
+<div id="side"><div id="score" class="tile" hidden><b id="pts">0</b><span id="sl">points</span><br><span id="wv">0</span></div><canvas id="wg" class="tile" aria-label="Your height on the wave and distance to the foam" hidden></canvas>
+<button id="snd" aria-label="Sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/><path class="x" d="m17 9 5 6m0-6-5 6"/></svg></button></div></div>
+<div id="toast" role="status"></div><button id="act" hidden></button>
+<div class="pad" id="steer"><button id="bl" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z" fill="currentColor"/></svg></button><button id="br" aria-label="Right"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z" fill="currentColor"/></svg></button></div>
+<div id="joy" aria-label="Walking stick" hidden><div id="nub"></div></div>
+<div class="pad" id="right"><button id="b4" hidden>To the line-up</button><button id="b3" hidden></button><button id="b2" hidden></button><div id="pedals"><button id="gas">Paddle</button></div></div>
+</div>
+
+<section class="panel" id="fin" hidden><h2>Good session</h2><dl><div><dt>Points</dt><dd id="r1">0</dd></div><div><dt>Waves</dt><dd id="r2">0</dd></div><div><dt>Best wave</dt><dd id="r3">0</dd></div></dl><p id="r5"></p><div class="row"><button class="pri" id="again">Surf again</button><button id="home">Menu</button></div></section>
+<button id="card" hidden><b id="ct"></b><span id="ch"></span></button><div id="wet"></div><div id="fade"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">import('./game.js').catch(e=>{document.getElementById('load').textContent='Could not load the game: '+e.message;console.error(e)})</script>
+</body></html>

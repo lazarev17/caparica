@@ -24,6 +24,8 @@ const seafront = (seg, W) => {
   bx('mural', -56.5, -92, 31, .3, 2.5, 5.35, 0xffffff); RECTS.push({ x: U(-56.5, -92)[0], z: U(-56.5, -92)[1], a: A, w: 31, d: 1 }); for (const u of [-8, 4, 16]) { bx('plain', u, -99, 3.4, .3, .28, 5.7, 0x5d574b); bx('plain', u - 1.3, -99, .25, .3, .4, 5.35, 0x5d574b); bx('plain', u + 1.3, -99, .25, .3, .4, 5.35, 0x5d574b); }
   /* hotel block with long terraces, as behind the dune */
   const hotel = (u, v, w, fl) => { bx('plain', u, v, w, 15, fl * 3.1, 5.3, 0xcfcac0); for (let f = 0; f < fl; f++) { bx('win', u, v + 7.56, w - 1, .06, 1.9, 5.8 + f * 3.1, 0xffffff); bx('plain', u, v + 8.6, w + .3, 2.2, .22, 5.25 + f * 3.1 + 2.9, 0xe4e0d6); bx('plain', u, v + 9.6, w + .3, .12, .85, 5.3 + f * 3.1 + 3.1, 0xbfbab0); for (let k = 0; k <= Math.floor(w / 4); k++) bx('plain', u - w / 2 + k * 4, v + 8.4, .16, 2.2, 3.1, 5.3 + f * 3.1, 0xd9d5cb); } RECTS.push({ x: U(u, v)[0], z: U(u, v)[1], a: A, w, d: 18 }); }; hotel(64, -152, 46, 8); hotel(8, -166, 34, 6); hotel(118, -150, 40, 7);
+  /* the town behind the front */
+  for (let v = -66; v > -270; v -= 36) for (let u = -520; u < 400; u += 30 + hash(u, v) * 16) { const [x, z] = U(u, v); if (wallD(x, z) > -40 || (u > -105 && u < 145 && v > -185) || (v > -128 && u > -150 && u < 145) || near(x, z).d < 17 || hash(Math.floor(u / 9), v) < .16) continue; hotel(u, v + hash(v, u) * 8 - 4, 17 + hash(u, v + 3) * 10, 3 + Math.floor(hash(u, v + 7) * 6)); }
   PALMS.push(...[[-46, -98.5, 1], [-22, -98, 1.15], [-6, -97, .9], [12, -98.5, 1.1], [-62, -99, 1.05], [26, -97, .95], [-70, -80, 1]].map(([u, v, s]) => { const p = U(u, v); return [p[0], 5.35, p[1], s]; }));
 };
 /* things that need the full engine: striped tents, straw parasols, palms, far hills */

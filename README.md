@@ -1,4 +1,4 @@
-# Caparica Run
+# Caparica Surf
 
 A browser game that teaches surfing at Costa da Caparica. Walk to the car, take the board, get in the water. Fifteen lessons, from reading the sea to a roundhouse cutback.
 
